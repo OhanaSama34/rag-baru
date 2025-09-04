@@ -6,10 +6,14 @@ from ingest import load_pdf, chunk_text
 def build_index(pdf_path: str):
     # 1) load data
     text = load_pdf(pdf_path)
-    docs = chunk_text(text)
+
+    #koreksi: tambahin argumen pdf_path
+    docs = chunk_text(text, pdf_path)
 
     # 2) embeddings
     texts = [d.page_content for d in docs]
+
+    #koreksi: pake gemini_embed dari modul embeddings
     vecs = gemini_embed(texts)
 
     # 3) chroma persist

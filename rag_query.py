@@ -1,5 +1,6 @@
 import os, requests
 from dotenv import load_dotenv
+from embeddings import gemini_embed
 from chromadb import PersistentClient
 
 load_dotenv()
@@ -9,7 +10,9 @@ GENERATE_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2
 def retrieve(query: str, k=3):
     client = PersistentClient(path="chroma_db")
     col = client.get_collection("docs")
-    results = col.query(query_texts=[query], n_results=k)
+    #koreksi embeddingnya ke gemini_embed aja
+    query_embedding = gemini_embed([query])[0]
+    results = col.query(query_embeddings=[query_embedding], n_results=k)
     return results["documents"][0], results["metadatas"][0]
 
 def build_prompt(question, contexts):
@@ -24,7 +27,8 @@ Jawab berdasarkan konteks di atas. Jika tidak ada informasi, katakan tidak tahu.
 """
 
 def gemini_generate(prompt):
-    headers = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}
+    # koreksi: pake x-goog-api-key bukan Bearer
+    headers = {"x-goog-api-key": API_KEY, "Content-Type": "application/json"}
     body = {"contents":[{"parts":[{"text": prompt}]}]}
     r = requests.post(GENERATE_URL, headers=headers, json=body)
     r.raise_for_status()
